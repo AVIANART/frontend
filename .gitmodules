@@ -1,0 +1,3 @@
+[submodule "RomPatcherTS"]
+	path = RomPatcherTS
+	url = https://github.com/AVIANART/RomPatcherTS.git
