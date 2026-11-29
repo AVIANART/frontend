@@ -5,11 +5,22 @@ import tsEsLint from 'typescript-eslint';
 import stylisticTs from '@stylistic/eslint-plugin';
 import vueEsLint from 'eslint-plugin-vue';
 import vueEsLintParser from 'vue-eslint-parser';
+import globals from 'globals';
 
 export default [
+    {
+        ignores: [
+            'dist/**',
+            'node_modules/**',
+            'RomPatcherTS/**',
+            'components.d.ts',
+            'eslint.config.js',
+            'src/scripts/rom/sprites.json',
+        ],
+    },
     eslint.configs.recommended,
     ...tsEsLint.configs.recommended,
-    stylisticTs.configs['recommended-flat'],
+    stylisticTs.configs.recommended,
     ...vueEsLint.configs['flat/recommended'],
     {
         ignores: ['**/*.vue'],
@@ -26,6 +37,8 @@ export default [
             '@stylistic/indent': ['warn', 4],
             '@stylistic/no-multiple-empty-lines': 'off',
             '@stylistic/keyword-spacing': ['warn', { overrides: { for: { after: false }, switch: { after: false }, if: { after: false } } }],
+            '@stylistic/member-delimiter-style': 'off',
+            'preserve-caught-error': 'off',
             'vue/max-attributes-per-line': 'off',
             'vue/html-indent': ['warn', 4],
             'vue/singleline-html-element-content-newline': 'off',
@@ -36,10 +49,15 @@ export default [
             }]
         },
         languageOptions: {
+            globals: {
+                ...globals.browser,
+                ...globals.node,
+            },
             parser: vueEsLintParser,
             parserOptions: {
                 parser: tsEsLint.parser,
-                EXPERIMENTAL_useProjectService: true
+                projectService: true,
+                extraFileExtensions: ['.vue'],
             }
         }
     },
@@ -58,10 +76,12 @@ export default [
             '@stylistic/indent': 'off',
             '@stylistic/no-multiple-empty-lines': 'off',
             '@stylistic/keyword-spacing': ['warn', { overrides: { for: { after: false }, switch: { after: false }, if: { after: false } } }],
+            '@stylistic/member-delimiter-style': 'off',
             'vue/no-mutating-props': 'off',
             'vue/max-attributes-per-line': 'off',
             'vue/html-indent': ['warn', 4],
             'vue/singleline-html-element-content-newline': 'off',
+            'vue/no-required-prop-with-default': 'off',
             'vue/script-indent': ['error', 4, {
                 baseIndent: 1,
                 switchCase: 1,
@@ -69,10 +89,14 @@ export default [
             }]
         },
         languageOptions: {
+            globals: {
+                ...globals.browser,
+            },
             parser: vueEsLintParser,
             parserOptions: {
                 parser: tsEsLint.parser,
-                EXPERIMENTAL_useProjectService: true
+                projectService: true,
+                extraFileExtensions: ['.vue'],
             }
         }
     }

@@ -29,8 +29,10 @@
       "@components/*": ["./src/components/*"],
       "@scripts/*": ["./src/scripts/*"],
       "@views/*": ["./src/views/*"],
+      "@avianart/rom-patcher-ts": ["./RomPatcherTS/src/index.ts"],
+      "@avianart/rom-patcher-ts/*": ["./RomPatcherTS/src/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "src/**/*.json", "src/**/**/*.ts", "src/**/**/*.tsx", "src/**/**/*.vue", "src/**/**/*.json"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "src/**/*.json", "src/**/**/*.ts", "src/**/**/*.tsx", "src/**/**/*.vue", "src/**/**/*.json", "RomPatcherTS/src/types/**/*.d.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
