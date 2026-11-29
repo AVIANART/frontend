@@ -10,7 +10,6 @@ import timeago from 'vue-timeago3';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'nouislider';
 import 'nouislider/dist/nouislider.css';
-import '/styles/base.css?url';
 
 // Init Pinia
 const pinia = createPinia();
