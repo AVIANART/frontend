@@ -1,19 +1,32 @@
 <script setup lang="ts">
     import ChoicesSelect from '@/components/ChoicesSelect.vue';
     import CustomizerOption from '@/components/CustomizerOption.vue';
+    import SlideToggle from '@/components/SlideToggle.vue';
     import API from '@/scripts/api/api';
-    import { CustomizerSetting, GuiTabs, Preset } from '@/scripts/types';
+    import { CustomizerSetting, GuiTabs, Preset, WidgetBase } from '@/scripts/types';
+    import { useGenerationStore } from '@/scripts/stores/generationStore';
     import { defineStore } from 'pinia';
-    import { useRoute } from 'vue-router';
+    import { useRoute, useRouter } from 'vue-router';
     import { branches } from '@/config.json';
     import { ComponentPublicInstance, Ref, onMounted, ref } from 'vue';
     import { Modal, Toast } from 'bootstrap';
-    import { WidgetBase } from '@/scripts/types';
+
+    /** Base avianart preset used when customizing from a blank slate (settings deep-merge). */
+    const BLANK_CUSTOMIZER_BASE = 'keysanity';
+
+    type CustomizerOptionInstance = {
+        setValue: (value: CustomizerSetting['value']) => void;
+        resetValue: () => void;
+        widget: WidgetBase;
+    };
 
     const route = useRoute();
+    const router = useRouter();
+    const generation = useGenerationStore();
 
     const api = new API();
     const branchOptions: { value: string | number, label: string }[] = [];
+    const isRace = ref(false);
 
     for(let branch of branches) {
         branchOptions.push({ value: branch.slug, label: branch.name });
@@ -72,7 +85,11 @@
     const tabs = ref(tabsRaw.tabs);
     const branchInfo = ref(tabsRaw.meta ?? { version: 'Unknown' });
 
-    const customizerOptions = ref({} as { [key: string]: Element | ComponentPublicInstance | null });
+    const customizerOptions = ref({} as { [key: string]: CustomizerOptionInstance | null });
+
+    const bindCustomizerOption = (name: string | number) => (el: Element | ComponentPublicInstance | null) => {
+        customizerOptions.value[String(name)] = el as CustomizerOptionInstance | null;
+    };
 
     let messageToast: Ref<Toast | null> = ref(null);
     let messageToastEl: Ref = ref(null);
@@ -88,11 +105,11 @@
 
     const widgetCommand = (command?: string) => {
         if(command) {
-            let smallkeyshuffle = customizerOptions.value['smallkeyshuffle'] as typeof CustomizerOption | null;
-            let bow_mode = customizerOptions.value['bow_mode'] as typeof CustomizerOption | null;
-            let take_any = customizerOptions.value['take_any'] as typeof CustomizerOption | null;
-            let pottery = customizerOptions.value['pottery'] as typeof CustomizerOption | null;
-            let dropshuffle = customizerOptions.value['dropshuffle'] as typeof CustomizerOption | null;
+            let smallkeyshuffle = customizerOptions.value['smallkeyshuffle'];
+            let bow_mode = customizerOptions.value['bow_mode'];
+            let take_any = customizerOptions.value['take_any'];
+            let pottery = customizerOptions.value['pottery'];
+            let dropshuffle = customizerOptions.value['dropshuffle'];
             switch(command) {
                 case 'retro':
                     if(smallkeyshuffle !== null && bow_mode !== null && take_any !== null) {
@@ -139,11 +156,46 @@
         spawnModal('Reset Options', 'Are you sure you want to reset all options to their default values?', () => {
             for(let option in customizerOptions.value) {
                 if(customizerOptions.value[option] !== undefined && customizerOptions.value[option] !== null) {
-                    (customizerOptions.value[option] as typeof CustomizerOption | null)?.resetValue();
+                    customizerOptions.value[option]?.resetValue();
                 }
             }
             spawnToast('Options Reset', 'All options have been reset to defaults');
         });
+    };
+
+    const buildSettingsPayload = () => {
+        const branchSettings = customizer.settings[customizer.branch] ?? {};
+        const playerSettings: Record<string, string | number | boolean | string[] | number[]> = {};
+        for(const [name, setting] of Object.entries(branchSettings)) {
+            if(typeof setting.value === 'boolean') {
+                playerSettings[name] = setting.value ? 1 : 0;
+            } else {
+                playerSettings[name] = setting.value;
+            }
+        }
+        return {
+            settings: {
+                1: playerSettings,
+            },
+            meta: {
+                branch: customizer.branch,
+            },
+        };
+    };
+
+    const generateCustom = async () => {
+        const presetSlug = customizer.preset?.slug || BLANK_CUSTOMIZER_BASE;
+        const flags = {
+            branch: customizer.branch,
+            ...(isRace.value ? { race: true } : {}),
+            settings: buildSettingsPayload(),
+        };
+        generation.setCustomPayload({
+            namespace: 'avianart',
+            preset: presetSlug,
+            flags,
+        });
+        await router.push('/generate/custom');
     };
 
     const spawnToast = (title: string, body: string, timeout: number = 5) => {
@@ -171,7 +223,7 @@
         messageToast.value = Toast.getOrCreateInstance(messageToastEl.value as HTMLElement);
         for(let option in customizerOptions.value) {
             if(customizerOptions.value[option] !== undefined && customizerOptions.value[option] !== null) {
-                (customizerOptions.value[option] as typeof CustomizerOption | null)?.setValue(customizer.getSetting(option)?.value ?? (customizerOptions.value[option] as typeof CustomizerOption | null)?.widget.default);
+                customizerOptions.value[option]?.setValue(customizer.getSetting(option)?.value ?? customizerOptions.value[option]?.widget.default);
             }
         }
     });
@@ -215,6 +267,10 @@
                             </div>
                             <br>
                             <span>Branch Info: <pre>{{ branchInfo.version }}</pre></span>
+                            <div class="mb-3">
+                                <SlideToggle v-model="isRace" label="Seed is for a Race" />
+                            </div>
+                            <button class="btn btn-primary me-2" @click="generateCustom">Generate Seed</button>
                             <button class="btn btn-secondary" @click="resetCustomizer">Reset Options</button>
                         </div>
                     </div>
@@ -235,7 +291,7 @@
                                                 </div>
                                                 <div class="w-100 text-end">
                                                     <template v-for="(widget, wIndex) in widgets" :key="wIndex">
-                                                        <CustomizerOption :ref="(el) => ( customizerOptions[wIndex] = el )" :widget="widget" :name="(wIndex as string)" :inline="true" @update:model-value="(val) => changeSetting(wIndex as string, val)" />
+                                                        <CustomizerOption :ref="bindCustomizerOption(wIndex)" :widget="widget" :name="(wIndex as string)" :inline="true" @update:model-value="(val) => changeSetting(wIndex as string, val)" />
                                                     </template>
                                                 </div>
                                             </div>
@@ -248,7 +304,7 @@
                                                 <div class="w-100 text-center">
                                                     <template v-if="wsIndex.toString().includes('checkbox')">
                                                         <template v-for="(widget, wIndex) of widgets" :key="wIndex">
-                                                            <CustomizerOption :ref="(el) => ( customizerOptions[wIndex] = el )" :widget="widget" :name="(wIndex as string)" :inline="true" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
+                                                            <CustomizerOption :ref="bindCustomizerOption(wIndex)" :widget="widget" :name="(wIndex as string)" :inline="true" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
                                                         </template>
                                                     </template>
                                                 </div>
@@ -263,7 +319,7 @@
                                             <template v-if="wsIndex.toString().includes('left')">
                                                 <div class="col">
                                                     <div v-for="(widget, wIndex) in widgets" :key="wIndex" :class="widget.type === 'checkbox' ? 'w-75 text-start pt-2 pb-3' : ''">
-                                                        <CustomizerOption :ref="(el) => ( customizerOptions[wIndex] = el )" :widget="widget" :name="(wIndex as string)" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
+                                                        <CustomizerOption :ref="bindCustomizerOption(wIndex)" :widget="widget" :name="(wIndex as string)" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
                                                     </div>
                                                 </div>
                                             </template>
@@ -275,7 +331,7 @@
                                             <template v-if="wsIndex.toString().includes('right')">
                                                 <div class="col">
                                                     <div v-for="(widget, wIndex) in widgets" :key="wIndex" :class="widget.type === 'checkbox' ? 'w-75 text-start pb-2' : ''">
-                                                        <CustomizerOption :ref="(el) => ( customizerOptions[wIndex] = el )" :widget="widget" :name="(wIndex as string)" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
+                                                        <CustomizerOption :ref="bindCustomizerOption(wIndex)" :widget="widget" :name="(wIndex as string)" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
                                                     </div>
                                                 </div>
                                             </template>
@@ -290,7 +346,7 @@
                                             <template v-if="!wsIndex.toString().includes('checkbox') && !wsIndex.toString().includes('left') && !wsIndex.toString().includes('right')">
                                                 <div class="col">
                                                     <div v-for="(widget, wIndex) in widgets" :key="wIndex" :class="widget.type === 'checkbox' ? 'w-75 text-start pb-2' : ''">
-                                                        <CustomizerOption :ref="(el) => ( customizerOptions[wIndex] = el )" :widget="widget" :name="(wIndex as string)" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
+                                                        <CustomizerOption :ref="bindCustomizerOption(wIndex)" :widget="widget" :name="(wIndex as string)" @update:model-value="(val) => changeSetting(wIndex as string, val)" @update:clicked="widgetCommand(widget.config?.command)" />
                                                     </div>
                                                 </div>
                                             </template>

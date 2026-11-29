@@ -1,18 +1,10 @@
 <script setup lang="ts">
     import { Ref, onBeforeUnmount, onMounted, ref } from 'vue';
     import { PropType } from 'vue';
-    import { WidgetSelectbox } from '@scripts/types';
+    import { Popover } from 'bootstrap';
+    import { WidgetSelectbox } from '@/scripts/types';
     import Choices, { ClassNames } from 'choices.js';
     import 'choices.js/public/assets/styles/choices.min.css';
-
-    const setValue = (newValue: string) => {
-        choicesInstance.setChoiceByValue(newValue as string);
-        emit('update:value', choicesInstance.getValue(true));
-    };
-
-    defineExpose({
-        setValue,
-    });
 
     const props = defineProps({
         widget: {
@@ -31,10 +23,30 @@
 
     const emit = defineEmits(['update:value']);
     const choicesSelect: Ref<HTMLElement | null> = ref(null);
-    let choicesInstance: Choices;
+    const helpButton: Ref<HTMLAnchorElement | null> = ref(null);
+    let choicesInstance: Choices | null = null;
+    let helpPopover: Popover | null = null;
+
+    const helpHtml = () => {
+        if(props.widget.help?.length) {
+            return `<div class="container"><pre class="pb-5 pe-3 mb-0 text-start">${props.widget.help.join('<br>')}</pre></div>`;
+        }
+        return props.widget.label;
+    };
+
+    const setValue = (newValue: string) => {
+        choicesInstance?.setChoiceByValue(newValue);
+        emit('update:value', choicesInstance?.getValue(true));
+    };
+
+    defineExpose({
+        setValue,
+    });
 
     onMounted(() => {
-        if(!choicesSelect.value) return;
+        if(!choicesSelect.value) {
+            return;
+        }
 
         choicesInstance = new Choices(choicesSelect.value, {
             searchEnabled: false,
@@ -45,44 +57,73 @@
             placeholder: true,
             allowHTML: true,
             classNames: <ClassNames>{
-                containerOuter: 'choices text-body d-inline-block m-0 w-50',
-                containerInner: 'choices__inner text-start',
-                itemChoice: 'choices__item text-center w-100 m-0 pt-2 pb-2 ps-0 pe-0',
-                itemSelectable: 'choices__item--selectable',
+                containerOuter: ['choices', 'text-body', 'm-0'],
+                containerInner: ['choices__inner', 'text-start'],
+                itemChoice: ['choices__item', 'text-start', 'w-100', 'm-0', 'pt-2', 'pb-2', 'ps-2', 'pe-2'],
+                itemSelectable: ['choices__item--selectable'],
             }
         });
 
-        let resolvedChoices: { value: string | number, label: string, selected: boolean }[] = [];
-        for(let option of props.widget.options) {
-            resolvedChoices.push({
-                value: option.value,
-                label: new String(option.label + ' ').toString(),
-                selected: option.value == props.widget.default,
-            });
-        }
+        const resolvedChoices = props.widget.options.map(option => ({
+            value: option.value,
+            label: `${option.label} `,
+            selected: option.value == props.widget.default,
+        }));
 
         choicesInstance.setChoices(resolvedChoices, 'value', 'label', true);
 
         choicesInstance.passedElement.element.addEventListener('change', () => {
-            emit('update:value', choicesInstance.getValue(true));
+            emit('update:value', choicesInstance?.getValue(true));
         });
+
+        if(helpButton.value) {
+            helpPopover = Popover.getOrCreateInstance(helpButton.value, {
+                html: true,
+                trigger: 'click',
+                container: 'body',
+                content: helpHtml(),
+            });
+        }
     });
 
     onBeforeUnmount(() => {
-        if(choicesInstance) {
-            choicesInstance.destroy();
-        }
+        helpPopover?.dispose();
+        helpPopover = null;
+        choicesInstance?.destroy();
+        choicesInstance = null;
     });
 </script>
 
 <template>
-    <div :class="'form-group' + (inline ? ' d-inline-block w-50' : ' d-inline-block w-100')">
-        <div class="input-group mb-3 w-100">
-            <span :id="name" class="input-group-text pe-10" style="width: 40% !important;">{{ widget.label }}</span>
+    <div :class="'form-group' + (inline ? ' d-inline-block w-50' : ' w-100')">
+        <div class="input-group mb-3 w-100 flex-nowrap">
+            <span :id="name" class="input-group-text text-nowrap" style="width: 40% !important;">{{ widget.label }}</span>
             <select :id="'select'+name" ref="choicesSelect" :name="name" :aria-describedby="name">
-                <option value="-1" class="form-select" disabled selected>Select an available option</option>
+                <option value="-1" class="form-select" disabled selected>
+                    Select an available option
+                </option>
             </select>
-            <span :id="name+'help'" class="input-group-text"><a href="#" data-bs-toggle="popover" data-bs-html="true" data-bs-trigger="focus" :data-bs-content="widget.help ? '<div class=\'container\'><pre class=\'pb-5 pr-6\'>'+widget.help.join('<br>')+'</pre></div>' : widget.label" @click="(e) => {e.preventDefault(); return false}">?</a></span>
+            <span :id="name+'help'" class="input-group-text flex-shrink-0">
+                <a
+                    ref="helpButton"
+                    href="#"
+                    role="button"
+                    tabindex="0"
+                    @click.prevent
+                >?</a>
+            </span>
         </div>
     </div>
 </template>
+
+<style scoped>
+    .input-group :deep(.choices) {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto !important;
+    }
+
+    .input-group :deep(.choices__inner) {
+        min-width: 0;
+    }
+</style>

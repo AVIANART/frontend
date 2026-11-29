@@ -11,11 +11,11 @@
     }
     const presets: Map<string, Preset[]> = new Map();
     for(let preset of presetsList) {
-        if(categories.has(preset.category)) {
-            presets.set(preset.category, presets.get(preset.category)?.concat(preset) || [preset]);
-        } else {
-            presets.set('uncategorized', presets.get('uncategorized')?.concat(preset) || [preset]);
-        }
+        // API may use "misc"; local config buckets that under "uncategorized".
+        const category = (preset.category === 'misc' || !categories.has(preset.category))
+            ? 'uncategorized'
+            : preset.category;
+        presets.set(category, presets.get(category)?.concat(preset) || [preset]);
     }
 </script>
 
@@ -39,4 +39,4 @@
             </div>
         </div>
     </div>
-</template>@/scripts/api/avianTypes
+</template>

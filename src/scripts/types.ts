@@ -145,3 +145,138 @@ export type PresetYaml = {
     start_inventory?: []
     drops?: []
 };
+
+export type GenerateFlags = {
+    branch?: string
+    race?: boolean | string | number
+    race_spoiler?: boolean | string | number
+    hide_title?: boolean | string | number
+    hide_meta?: boolean | string | number
+    args?: Record<string, unknown>
+    settings?: Record<string, unknown>
+    overrides?: Record<string, unknown>
+};
+
+export type GenerateQueued = {
+    status: string
+    hash: string
+    attempts?: number
+    mode?: string
+    message?: string
+};
+
+export type GenerateFailure = {
+    status: 'failure'
+    message?: string
+    hash?: string | null
+};
+
+export type MysteryWeights = {
+    length: number[]
+    execution: number[]
+    familiarity: number[]
+    variance: number[]
+};
+
+export type MysteryOptions = {
+    preset: string
+    weights?: MysteryWeights
+    force?: string[]
+    veto?: string[]
+    branch?: string
+    race?: boolean
+    race_spoiler?: boolean
+    args?: Record<string, unknown>
+};
+
+export type SpriteInfo = {
+    name: string
+    author: string
+    version: number
+    file: string
+    preview: string
+    tags: string[]
+    usage: string[]
+};
+
+export type SeedMeta = {
+    accessibility?: string | number | boolean | unknown
+    logic?: string | number | boolean | unknown
+    version?: string | number | boolean | unknown
+    versions?: unknown
+    mode?: string | number | boolean | unknown
+    weapons?: string | number | boolean | unknown
+    goal?: string | number | boolean | unknown
+    hash?: string | number | boolean | unknown
+    gentime?: number
+    race?: boolean | string | number
+    seed_name?: string
+    seed_notes?: string
+    user_notes?: string
+    name?: string
+    notes?: string
+    tournament?: boolean | string | number
+    [key: string]: unknown
+};
+
+export type SeedSpoiler = {
+    meta?: SeedMeta
+    [key: string]: unknown
+};
+
+export type SeedBasepatch = {
+    bps?: string
+    json?: string
+};
+
+export type SeedResponse = {
+    status?: string
+    hash?: string
+    message?: string
+    attempts?: number
+    starttime?: number
+    stderr?: string
+    spoiler?: SeedSpoiler
+    meta?: {
+        startgen?: number
+        gentime?: number
+        mystery?: boolean
+        race?: boolean
+        [key: string]: unknown
+    }
+    type?: string
+    patch?: Record<string, number[]>
+    basepatch?: SeedBasepatch
+    seedpatch?: { bps64?: string; bps?: string }
+    size?: number
+    vt?: boolean
+    legacy?: boolean
+    [key: string]: unknown
+};
+
+export type MmmmTabOption = {
+    weight?: number
+    length?: number
+    execution?: number
+    familiarity?: number
+    variance?: number
+    expose?: boolean
+    [key: string]: unknown
+};
+
+export type MmmmTabs = {
+    [flag: string]: {
+        [option: string]: MmmmTabOption
+    }
+};
+
+export type PresetRef = {
+    namespace: string
+    preset: string
+};
+
+export type CustomGeneratePayload = {
+    namespace: string
+    preset: string
+    flags: GenerateFlags
+};

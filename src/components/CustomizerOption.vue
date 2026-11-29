@@ -1,13 +1,13 @@
 <script setup lang="ts">
     import { PropType, Ref, onMounted, ref } from 'vue';
-    import { Popover, Tooltip } from 'bootstrap';
+    import { Tooltip } from 'bootstrap';
     import SlideToggle from './SlideToggle.vue';
     import { WidgetBase, WidgetSelectbox } from '@/scripts/types';
     import CustomizerSelect from './CustomizerSelect.vue';
 
     const optionElement: Ref<typeof CustomizerSelect | typeof SlideToggle | null> = ref(null);
 
-    const setValue = (value: string | number | boolean) => {
+    const setValue = (value: string | number | boolean | string[] | number[]) => {
         if(optionElement.value) {
             if(optionElement.value.setValue == undefined)
                 optionElement.value.checked = value as boolean;
@@ -25,7 +25,8 @@
         }
     };
 
-    const handleClick = (value: boolean) => {
+    const handleClick = (value: boolean | undefined) => {
+        if(value === undefined) return;
         emits('update:modelValue', value);
         if(value) {
             // Command handler for keydrop
@@ -36,15 +37,6 @@
     const handleUpdate = (value: string) => {
         emits('update:modelValue', value);
     };
-
-    defineExpose({
-        widget: {
-            type: Object as PropType<WidgetBase>,
-            required: true,
-        },
-        setValue,
-        resetValue
-    });
 
     const props = defineProps({
         widget: {
@@ -63,14 +55,19 @@
 
     const emits = defineEmits(['update:updateValue', 'update:modelValue', 'update:clicked']);
 
+    defineExpose({
+        get widget() {
+            return props.widget;
+        },
+        setValue,
+        resetValue
+    });
+
     onMounted(() => {
-        const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-        popoverTriggerList.map(function (popoverTriggerEl) {
-            return new Popover(popoverTriggerEl);
-        });
+        // Checkbox help uses native title tooltips; select help is owned by CustomizerSelect.
         const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
         tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new Tooltip(tooltipTriggerEl);
+            return Tooltip.getOrCreateInstance(tooltipTriggerEl);
         });
     });
 </script>
