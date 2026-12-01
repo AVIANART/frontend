@@ -1,0 +1,26 @@
+{
+    "hash": "KJG39oxzv3",
+    "status": "complete",
+    "vt": true,
+    "patch": {
+        "0": [12, 13, 14]
+    },
+    "spoiler": {
+        "meta": {
+            "name": "VT Seed Name",
+            "notes": "VT fixture notes",
+            "logic": "NoGlitches",
+            "versions": { "vt": "31.0.8" },
+            "accessibility": "items",
+            "mode": "open",
+            "weapons": "randomized",
+            "goal": "ganon",
+            "hash": "VT Hash",
+            "gentime": 1700000300,
+            "tournament": false
+        }
+    },
+    "meta": {
+        "gentime": 1700000300
+    }
+}

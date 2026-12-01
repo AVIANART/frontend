@@ -1,0 +1,147 @@
+{
+    "tabs": {
+        "generation": {
+            "options": {
+                "main": {
+                    "branch": {
+                        "type": "selectbox",
+                        "label": "Branch",
+                        "default": "DRUnstable",
+                        "help": [],
+                        "config": {},
+                        "options": [
+                            { "value": "DRUnstable", "label": "DRUnstable" }
+                        ]
+                    },
+                    "algorithm": {
+                        "type": "selectbox",
+                        "label": "Algorithm",
+                        "default": "balanced",
+                        "help": [],
+                        "config": {},
+                        "yaml_name": "algorithm",
+                        "options": [
+                            { "value": "balanced", "label": "Balanced" },
+                            { "value": "vt25", "label": "VT25" }
+                        ]
+                    }
+                }
+            }
+        },
+        "item": {
+            "options": {
+                "main": {
+                    "goal": {
+                        "type": "selectbox",
+                        "label": "Goal",
+                        "default": "ganon",
+                        "help": ["Beat Ganon"],
+                        "config": {},
+                        "options": [
+                            { "value": "ganon", "label": "Ganon" },
+                            { "value": "crystals", "label": "Crystals" }
+                        ]
+                    },
+                    "bombsanity": {
+                        "type": "checkbox",
+                        "label": "Bombsanity",
+                        "default": false,
+                        "help": [],
+                        "config": {},
+                        "yaml_name": "bomb_shuffle"
+                    }
+                }
+            }
+        },
+        "enemizer": {
+            "options": {
+                "main": {
+                    "bossshuffle": {
+                        "type": "selectbox",
+                        "label": "Boss Shuffle",
+                        "default": "none",
+                        "help": [],
+                        "config": {},
+                        "yaml_name": "boss_shuffle",
+                        "options": [
+                            { "value": "none", "label": "None" },
+                            { "value": "full", "label": "Full" }
+                        ]
+                    },
+                    "enemyshuffle": {
+                        "type": "selectbox",
+                        "label": "Enemy Shuffle",
+                        "default": "none",
+                        "help": [],
+                        "config": {},
+                        "yaml_name": "enemy_shuffle",
+                        "options": [
+                            { "value": "none", "label": "None" },
+                            { "value": "shuffled", "label": "Shuffled" }
+                        ]
+                    }
+                }
+            }
+        },
+        "overworld": {
+            "options": {
+                "main": {
+                    "ow_glitches": {
+                        "type": "checkbox",
+                        "label": "OW Glitches",
+                        "default": false,
+                        "help": [],
+                        "config": {}
+                    }
+                }
+            }
+        },
+        "entrando": {
+            "options": {
+                "main": {
+                    "shuffle": {
+                        "type": "selectbox",
+                        "label": "Entrance Shuffle",
+                        "default": "vanilla",
+                        "help": [],
+                        "config": {},
+                        "options": [
+                            { "value": "vanilla", "label": "Vanilla" },
+                            { "value": "full", "label": "Full" }
+                        ]
+                    }
+                }
+            }
+        },
+        "dungeon": {
+            "options": {
+                "main": {
+                    "keydropshuffle": {
+                        "type": "checkbox",
+                        "label": "Key Drop Shuffle",
+                        "default": false,
+                        "help": [],
+                        "config": {}
+                    }
+                }
+            }
+        },
+        "gameoptions": {
+            "options": {
+                "main": {
+                    "hints": {
+                        "type": "checkbox",
+                        "label": "Hints",
+                        "default": true,
+                        "help": [],
+                        "config": {}
+                    }
+                }
+            }
+        }
+    },
+    "meta": {
+        "branch": "DRUnstable",
+        "version": "0.0.1-test"
+    }
+}

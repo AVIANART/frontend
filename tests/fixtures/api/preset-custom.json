@@ -1,0 +1,10 @@
+{
+    "preset": {
+        "name": "Cool Preset",
+        "description": "A custom namespace preset",
+        "branch": "DRUnstable",
+        "slug": "coolpreset",
+        "category": "community",
+        "data": "meta:\n  players: 1\nsettings:\n  1:\n    goal: crystals\n"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "hash": "CL8PNCpPW",
+    "status": "complete",
+    "type": "legacy",
+    "legacy": true,
+    "patch": {
+        "0": [9, 10, 11]
+    },
+    "spoiler": {
+        "meta": {
+            "logic": "noglitches",
+            "version": "1.0",
+            "accessibility": "items",
+            "mode": "standard",
+            "weapons": "randomized",
+            "goal": "ganon",
+            "hash": "Legacy Hash",
+            "gentime": 1600000000,
+            "race": false
+        }
+    },
+    "meta": {
+        "gentime": 1600000000
+    }
+}

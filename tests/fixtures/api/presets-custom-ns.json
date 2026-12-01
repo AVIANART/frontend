@@ -1,0 +1,11 @@
+{
+    "presets": [
+        {
+            "Key": "customns/coolpreset.yaml",
+            "LastModified": "2024-01-01T00:00:00.000Z",
+            "ETag": "\"abc\"",
+            "Size": "128",
+            "StorageClass": "STANDARD"
+        }
+    ]
+}

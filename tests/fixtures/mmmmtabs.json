@@ -1,0 +1,14 @@
+{
+    "logic": {
+        "noglitches": { "weight": 1 },
+        "owglitches": { "weight": 1 }
+    },
+    "goals": {
+        "ganon": { "weight": 1, "length": 0 },
+        "crystals": { "weight": 1, "length": 1 }
+    },
+    "shuffleenemies": {
+        "none": { "weight": 1 },
+        "shuffled": { "weight": 1 }
+    }
+}

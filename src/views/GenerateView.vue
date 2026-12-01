@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { onMounted } from 'vue';
+    import { onMounted, watch } from 'vue';
     import { useRoute } from 'vue-router';
     import CategoryList from '@components/CategoryList.vue';
     import SlideToggle from '@components/SlideToggle.vue';
@@ -46,11 +46,19 @@
         );
     };
 
-    onMounted(() => {
+    const tryStartFromRoute = () => {
         const mode = route.params.mode;
         if(typeof mode === 'string' && mode.length > 0) {
             void startMode(mode);
         }
+    };
+
+    // Same component instance is reused for /generate and /generate/:mode.
+    onMounted(() => {
+        tryStartFromRoute();
+    });
+    watch(() => route.params.mode, () => {
+        tryStartFromRoute();
     });
 </script>
 

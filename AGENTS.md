@@ -18,6 +18,10 @@ npm run dev          # Vite dev server
 npm run build        # vue-tsc && vite build
 npm run preview      # serve dist/
 npx vue-tsc --noEmit # typecheck only
+npm test             # Vitest unit + component (offline)
+npm run test:coverage # Vitest with coverage gate (90% lines / 85% branches)
+npm run test:e2e     # Playwright against npm run dev
+npm run test:live    # Live read-only GET contract vs api.avianart.games
 ```
 
 Lint (ESLint flat config):
@@ -26,7 +30,7 @@ Lint (ESLint flat config):
 npx eslint .
 ```
 
-No test suite. Before finishing changes, run `npm run build` and lint.
+Tests live under `tests/` (not typechecked by `vue-tsc` / `npm run build`). Before finishing changes, run `npm run build` and lint; run `npm test` when touching covered code.
 
 ## Layout
 

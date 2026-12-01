@@ -14,6 +14,8 @@ export type RomPatchSettings = {
     msu1Resume: boolean
     quickswap: boolean
     reduceFlashing: boolean
+    pseudoboots: boolean
+    freeLampCone: boolean
     overworldPalettes: PaletteShuffleMode
     underworldPalettes: PaletteShuffleMode
     shuffleSfx: boolean
@@ -29,6 +31,8 @@ const defaultSettings = (): RomPatchSettings => ({
     msu1Resume: true,
     quickswap: false,
     reduceFlashing: true,
+    pseudoboots: false,
+    freeLampCone: false,
     overworldPalettes: 'none',
     underworldPalettes: 'none',
     shuffleSfx: false,

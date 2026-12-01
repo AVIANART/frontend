@@ -149,6 +149,8 @@
                 shuffleSfx: romStore.settings.shuffleSfx,
                 shuffleSfxInstruments: romStore.settings.shuffleSfxInstruments,
                 shuffleSongInstruments: romStore.settings.shuffleSongInstruments,
+                pseudoboots: !isLegacy.value && romStore.settings.pseudoboots,
+                freeLampCone: !isLegacy.value && !isRace.value && romStore.settings.freeLampCone,
                 sprite,
             };
             rom = new RomPatcher().adjust(rom, adjust);

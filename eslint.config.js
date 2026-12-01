@@ -11,11 +11,16 @@ export default [
     {
         ignores: [
             'dist/**',
+            'coverage/**',
             'node_modules/**',
             'RomPatcherTS/**',
+            'tests/**',
+            'playwright-report/**',
+            'test-results/**',
             'components.d.ts',
             'eslint.config.js',
             'src/scripts/rom/sprites.json',
+            'src/scripts/rom/lttp-adjuster/**',
         ],
     },
     eslint.configs.recommended,

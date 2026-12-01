@@ -1,0 +1,39 @@
+{
+    "presets": [
+        {
+            "name": "True Pot Hunt",
+            "slug": "truepothunt",
+            "category": "tournament2022",
+            "branch": "DRUnstable",
+            "description": "Short description for TPH."
+        },
+        {
+            "name": "Keysanity",
+            "slug": "keysanity",
+            "category": "misc",
+            "branch": "DRUnstable",
+            "description": "Blank customizer base preset."
+        },
+        {
+            "name": "Mystery Bucket",
+            "slug": "mysterybucket",
+            "category": "totally-unknown",
+            "branch": "VT",
+            "description": "<p>HTML description under 150 chars</p>"
+        },
+        {
+            "name": "Long Mode",
+            "slug": "longmode",
+            "category": "doorsleague",
+            "branch": "OWR",
+            "description": "This description is intentionally longer than one hundred fifty characters so the PresetMode card collapses it behind a Show/Hide Description button for players browsing the generate page."
+        },
+        {
+            "name": "Empty Desc",
+            "slug": "emptydesc",
+            "category": "testing",
+            "branch": "Vanilla",
+            "description": ""
+        }
+    ]
+}

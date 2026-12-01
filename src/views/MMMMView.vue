@@ -2,11 +2,22 @@
     import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, type ComponentPublicInstance } from 'vue';
     import { useRouter } from 'vue-router';
     import noUiSlider, { type API as NoUiApi, type Options as NoUiOptions } from 'nouislider';
-    import Choices from 'choices.js';
+    import Choices, { type ClassNames } from 'choices.js';
+    import 'choices.js/public/assets/styles/choices.min.css';
     import SlideToggle from '@components/SlideToggle.vue';
     import VetoList from '@components/VetoList.vue';
     import { useGenerationStore } from '@/scripts/stores/generationStore';
     import type { MysteryOptions, MysteryWeights } from '@/scripts/types';
+
+    const presetLabels: Record<string, string> = {
+        default: 'Default',
+        friendly: 'Friendly',
+        notslow: 'Not Slow',
+        complex: 'Complex',
+        ordeal: 'Ordeal',
+        chaos: 'Chaos',
+        custom: 'Custom',
+    };
 
     type VetoListExposed = {
         getVetoAndForce: () => { veto: string[]; force: string[] }
@@ -219,12 +230,26 @@
                 allowHTML: false,
                 searchEnabled: false,
                 itemSelectText: '',
+                removeItemButton: false,
+                duplicateItemsAllowed: false,
+                placeholder: true,
+                classNames: <ClassNames>{
+                    containerOuter: ['choices', 'text-body', 'mb-3'],
+                    containerInner: ['choices__inner', 'text-start'],
+                    itemChoice: ['choices__item', 'text-start', 'w-100', 'm-0', 'pt-2', 'pb-2', 'ps-2', 'pe-2'],
+                    itemSelectable: ['choices__item--selectable'],
+                },
             });
             const choices = Object.keys(presets).map(key => ({
                 value: key,
-                label: key.charAt(0).toUpperCase() + key.slice(1),
+                label: presetLabels[key] ?? (key.charAt(0).toUpperCase() + key.slice(1)),
+                selected: key === presetValue.value,
             }));
-            choices.push({ value: 'custom', label: 'Custom' });
+            choices.push({
+                value: 'custom',
+                label: presetLabels.custom!,
+                selected: presetValue.value === 'custom',
+            });
             choicesInstance.setChoices(choices, 'value', 'label', true);
             choicesInstance.setChoiceByValue(presetValue.value);
             choicesInstance.passedElement.element.addEventListener('change', (evt: Event) => {
@@ -283,7 +308,7 @@
         <p class="h3">
             Select a preset
         </p>
-        <select id="presets" ref="presetSelect" v-model="presetValue" class="form-select" />
+        <select id="presets" ref="presetSelect" />
 
         <template v-for="key in sliderKeys" :key="key">
             <h4>{{ sliderMeta[key].name }}</h4>

@@ -6,30 +6,39 @@
     import CustomizerSelect from './CustomizerSelect.vue';
 
     const optionElement: Ref<typeof CustomizerSelect | typeof SlideToggle | null> = ref(null);
+    const suppressCommand = ref(false);
 
     const setValue = (value: string | number | boolean | string[] | number[]) => {
-        if(optionElement.value) {
-            if(optionElement.value.setValue == undefined)
+        if(!optionElement.value) {
+            return;
+        }
+        if(props.widget.type === 'checkbox') {
+            suppressCommand.value = true;
+            if(optionElement.value.setValue == undefined) {
                 optionElement.value.checked = value as boolean;
-            else
-                optionElement.value.setValue(value as string);
+            } else {
+                optionElement.value.setValue(value as boolean);
+            }
+            emits('update:modelValue', value as boolean);
+            suppressCommand.value = false;
+            return;
+        }
+        if(optionElement.value.setValue == undefined) {
+            optionElement.value.checked = value as boolean;
+        } else {
+            optionElement.value.setValue(value as string);
         }
     };
 
     const resetValue = () => {
-        if(optionElement.value) {
-            if(optionElement.value.setValue == undefined)
-                optionElement.value.checked = props.widget.default as boolean;
-            else
-                optionElement.value.setValue(props.widget.default as string);
-        }
+        setValue(props.widget.default);
     };
 
     const handleClick = (value: boolean | undefined) => {
         if(value === undefined) return;
         emits('update:modelValue', value);
-        if(value) {
-            // Command handler for keydrop
+        if(value && !suppressCommand.value) {
+            // Command handler for keydrop (user toggles only)
             emits('update:clicked', value);
         }
     };

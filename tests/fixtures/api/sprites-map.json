@@ -1,0 +1,22 @@
+{
+    "sprites": {
+        "link": {
+            "name": "Link",
+            "author": "Nintendo",
+            "version": 1,
+            "file": "001.link.1.zspr",
+            "preview": "001.link.1.png",
+            "tags": ["official"],
+            "usage": ["sm"]
+        },
+        "bunny": {
+            "name": "Bunny",
+            "author": "Community",
+            "version": 1,
+            "file": "bunny.zspr",
+            "preview": "bunny.png",
+            "tags": ["fun"],
+            "usage": ["sm"]
+        }
+    }
+}

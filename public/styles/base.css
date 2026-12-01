@@ -82,10 +82,12 @@
 
 .choices__list--dropdown {
     height: 0;
+    overflow: hidden;
 }
 
 .choices__list--dropdown.is-active {
     height: auto;
+    overflow: auto;
 }
 
 .sprite-icon {

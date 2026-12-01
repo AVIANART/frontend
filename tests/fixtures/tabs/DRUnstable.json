@@ -1,0 +1,152 @@
+{
+    "tabs": {
+        "item": {
+            "name": "item",
+            "keysanity": {
+                "keys": {
+                    "smallkeyshuffle": {
+                        "type": "selectbox",
+                        "label": "Small Key Shuffle",
+                        "default": "none",
+                        "help": ["Where small keys can appear"],
+                        "config": {},
+                        "options": [
+                            { "value": "none", "label": "None" },
+                            { "value": "mapshuffle", "label": "Map Shuffle" },
+                            { "value": "universal", "label": "Universal" }
+                        ]
+                    }
+                }
+            },
+            "widgets": {
+                "left": {
+                    "goals": {
+                        "type": "selectbox",
+                        "label": "Goals",
+                        "default": "ganon",
+                        "help": ["Win condition"],
+                        "config": {},
+                        "options": [
+                            { "value": "ganon", "label": "Ganon" },
+                            { "value": "crystals", "label": "Crystals" }
+                        ]
+                    },
+                    "bow_mode": {
+                        "type": "selectbox",
+                        "label": "Bow Mode",
+                        "default": "progressive",
+                        "help": [],
+                        "config": {},
+                        "options": [
+                            { "value": "progressive", "label": "Progressive" },
+                            { "value": "retro", "label": "Retro" }
+                        ]
+                    },
+                    "take_any": {
+                        "type": "selectbox",
+                        "label": "Take Any",
+                        "default": "off",
+                        "help": [],
+                        "config": {},
+                        "options": [
+                            { "value": "off", "label": "Off" },
+                            { "value": "random", "label": "Random" }
+                        ]
+                    }
+                },
+                "checkbox": {
+                    "retro_btn": {
+                        "type": "button",
+                        "label": "Set Retro",
+                        "default": false,
+                        "help": [],
+                        "config": { "command": "retro" }
+                    },
+                    "mapshuffle": {
+                        "type": "checkbox",
+                        "label": "Map Shuffle",
+                        "default": false,
+                        "help": ["Shuffle maps"],
+                        "config": {}
+                    }
+                }
+            }
+        },
+        "dungeon": {
+            "name": "dungeon",
+            "widgets": {
+                "left": {
+                    "pottery": {
+                        "type": "selectbox",
+                        "label": "Pottery",
+                        "default": "none",
+                        "help": [],
+                        "config": {},
+                        "options": [
+                            { "value": "none", "label": "None" },
+                            { "value": "keys", "label": "Keys" }
+                        ]
+                    },
+                    "dropshuffle": {
+                        "type": "selectbox",
+                        "label": "Drop Shuffle",
+                        "default": "none",
+                        "help": [],
+                        "config": {},
+                        "options": [
+                            { "value": "none", "label": "None" },
+                            { "value": "keys", "label": "Keys" }
+                        ]
+                    }
+                },
+                "checkbox": {
+                    "keydrop_btn": {
+                        "type": "button",
+                        "label": "Key Drop Shuffle",
+                        "default": false,
+                        "help": [],
+                        "config": { "command": "keydropshuffle" }
+                    }
+                }
+            }
+        },
+        "gameoptions": {
+            "name": "gameoptions",
+            "widgets": {}
+        },
+        "generation": {
+            "name": "generation",
+            "widgets": {}
+        },
+        "multiworld": {
+            "name": "multiworld",
+            "widgets": {}
+        },
+        "overworld": {
+            "name": "overworld",
+            "widgets": {
+                "right": {
+                    "ow_shuffle": {
+                        "type": "checkbox",
+                        "label": "OW Shuffle",
+                        "default": false,
+                        "help": [],
+                        "config": {}
+                    }
+                }
+            }
+        },
+        "entrando": {
+            "name": "entrando",
+            "widgets": {}
+        },
+        "enemizer": {
+            "name": "enemizer",
+            "widgets": {}
+        }
+    },
+    "meta": {
+        "branch": "DRUnstable",
+        "version": "fixture-1.0.0"
+    }
+}

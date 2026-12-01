@@ -1,0 +1,11 @@
+{
+    "length": {
+        "short": { "weight": 1, "length": 1 },
+        "medium": { "weight": 2, "length": 2 },
+        "long": { "weight": 1, "length": 3 }
+    },
+    "execution": {
+        "easy": { "weight": 1, "execution": 1 },
+        "hard": { "weight": 1, "execution": 3 }
+    }
+}

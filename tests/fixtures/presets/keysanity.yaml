@@ -1,0 +1,27 @@
+meta:
+  algorithm: balanced
+  players: 1
+  category: standard
+  branch: DRUnstable
+settings:
+  1:
+    goal: ganon
+    bombsanity: 1
+    boss_shuffle: full
+    enemy_shuffle: none
+    hints: true
+    unknown_key: ignored
+start_inventory:
+  1:
+    - Hookshot
+    - Progressive Sword
+    - Bottle (Red Potion)
+    - Rupees (100)
+    - Rupees (20)
+    - Bombs (3)
+    - Single Arrow
+    - Boss Heart Container
+    - Piece of Heart
+    - Mystery Item
+    - ""
+enemies: {}

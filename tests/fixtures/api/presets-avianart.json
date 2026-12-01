@@ -1,0 +1,25 @@
+{
+    "presets": [
+        {
+            "name": "Keysanity",
+            "description": "Standard keysanity",
+            "branch": "DRUnstable",
+            "slug": "keysanity",
+            "category": "standard"
+        },
+        {
+            "name": "Open",
+            "description": "Open mode",
+            "branch": "DR",
+            "slug": "open",
+            "category": "misc"
+        },
+        {
+            "name": "Mystery",
+            "description": "",
+            "branch": "DRUnstable",
+            "slug": "mystery",
+            "category": "tournament"
+        }
+    ]
+}

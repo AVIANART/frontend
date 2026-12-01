@@ -1,0 +1,27 @@
+{
+    "hash": "Cfu6NPAt0",
+    "status": "complete",
+    "type": "avianart",
+    "patch": {
+        "0": [0, 1, 2]
+    },
+    "spoiler": {
+        "meta": {
+            "seed_name": "True Pot Hunt",
+            "seed_notes": "Current fixture seed",
+            "logic": "noglitches",
+            "version": "DRUnstable-fixture",
+            "accessibility": "items",
+            "mode": "open",
+            "weapons": "randomized",
+            "goal": "ganon",
+            "hash": "Bunny Capey Heart",
+            "gentime": 1700000000,
+            "race": false
+        }
+    },
+    "meta": {
+        "gentime": 1700000000,
+        "race": false
+    }
+}

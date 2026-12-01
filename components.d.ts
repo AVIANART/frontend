@@ -22,6 +22,7 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     SlideToggle: typeof import('./src/components/SlideToggle.vue')['default']
     SpriteSelector: typeof import('./src/components/SpriteSelector.vue')['default']
+    StartingInventory: typeof import('./src/components/StartingInventory.vue')['default']
     UploadRom: typeof import('./src/components/UploadRom.vue')['default']
     VetoList: typeof import('./src/components/VetoList.vue')['default']
   }

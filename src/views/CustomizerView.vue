@@ -2,13 +2,22 @@
     import ChoicesSelect from '@/components/ChoicesSelect.vue';
     import CustomizerOption from '@/components/CustomizerOption.vue';
     import SlideToggle from '@/components/SlideToggle.vue';
+    import StartingInventory from '@/components/StartingInventory.vue';
     import API from '@/scripts/api/api';
+    import PresetLibrary, { buildYamlToGuiMap } from '@/scripts/api/yaml';
     import { CustomizerSetting, GuiTabs, Preset, WidgetBase } from '@/scripts/types';
     import { useGenerationStore } from '@/scripts/stores/generationStore';
+    import {
+        collapseFromNames,
+        emptyStartInventoryState,
+        expandToNames,
+        normalizeStartInventoryState,
+        type StartInventoryState,
+    } from '@/scripts/startInventory';
     import { defineStore } from 'pinia';
     import { useRoute, useRouter } from 'vue-router';
     import { branches } from '@/config.json';
-    import { ComponentPublicInstance, Ref, onMounted, ref } from 'vue';
+    import { ComponentPublicInstance, Ref, computed, nextTick, onMounted, ref, watch } from 'vue';
     import { Modal, Toast } from 'bootstrap';
 
     /** Base avianart preset used when customizing from a blank slate (settings deep-merge). */
@@ -27,6 +36,7 @@
     const api = new API();
     const branchOptions: { value: string | number, label: string }[] = [];
     const isRace = ref(false);
+    let bootstrapped = false;
 
     for(let branch of branches) {
         branchOptions.push({ value: branch.slug, label: branch.name });
@@ -36,6 +46,7 @@
         const preset = ref({} as Preset);
         const branch = ref('DRUnstable');
         const settings = ref({} as { [key: string]: { [key: string]: CustomizerSetting } });
+        const startInventory = ref({} as { [branch: string]: StartInventoryState });
 
         const setPreset = async (newPreset: string) => {
             if(newPreset === 'none') preset.value = <Preset>{};
@@ -47,43 +58,74 @@
         };
 
         const getSetting = (name: string): CustomizerSetting | null => {
-            return settings.value[branch.value][name] ?? null;
+            return settings.value[branch.value]?.[name] ?? null;
         };
 
         const setSetting = (name: string, value: string | number | boolean) => {
+            if(!settings.value[branch.value]) settings.value[branch.value] = {};
             const setting = getSetting(name);
             if(setting) settings.value[branch.value][name].value = value;
             else settings.value[branch.value][name] = <CustomizerSetting>{ name: name, value: value };
         };
 
-        const initSetting = (name: string, widget: WidgetBase) => {
-            if(widget.default !== undefined) {
+        const initSetting = (name: string, widget: WidgetBase, forceDefault: boolean = false) => {
+            if(widget.default !== undefined && widget.default !== null) {
                 if(!settings.value[branch.value]) settings.value[branch.value] = {};
-                settings.value[branch.value][name] = <CustomizerSetting>{ name: name, default: widget.default, value: settings.value[branch.value][name] ? settings.value[branch.value][name].value : widget.default };
+                const existing = settings.value[branch.value][name];
+                settings.value[branch.value][name] = <CustomizerSetting>{
+                    name: name,
+                    default: widget.default,
+                    value: (!forceDefault && existing) ? existing.value : widget.default,
+                };
             } else {
                 console.log(`Widget ${name} has no default value, don't init...`);
             }
+        };
+
+        const clearBranchSettings = () => {
+            settings.value[branch.value] = {};
+        };
+
+        const getStartInventory = (): StartInventoryState => {
+            return normalizeStartInventoryState(startInventory.value[branch.value]);
+        };
+
+        const setStartInventory = (state: StartInventoryState) => {
+            startInventory.value[branch.value] = normalizeStartInventoryState(state);
+        };
+
+        const resetStartInventory = () => {
+            startInventory.value[branch.value] = emptyStartInventoryState();
         };
 
         return {
             preset,
             branch,
             settings,
+            startInventory,
             initSetting,
             getSetting,
             setPreset,
             setBranch,
-            setSetting
+            setSetting,
+            clearBranchSettings,
+            getStartInventory,
+            setStartInventory,
+            resetStartInventory,
         };
     }, { persist: true });
 
     const customizer = useCustomizerStore();
-    if(route.params.preset) customizer.setPreset(route.params.preset as string);
-    else customizer.setPreset('none');
+
+    const startInventoryModel = computed({
+        get: () => customizer.getStartInventory(),
+        set: (state: StartInventoryState) => customizer.setStartInventory(state),
+    });
 
     const tabsRaw = {} as GuiTabs;
     const tabs = ref(tabsRaw.tabs);
     const branchInfo = ref(tabsRaw.meta ?? { version: 'Unknown' });
+    const widgetsByName = ref({} as Record<string, WidgetBase>);
 
     const customizerOptions = ref({} as { [key: string]: CustomizerOptionInstance | null });
 
@@ -102,6 +144,58 @@
     let modalTitle = ref('');
     let modalBody = ref('');
     let modalCallback: Ref<object | null> = ref(() => {});
+
+    const collectWidgets = (tabMap: GuiTabs['tabs']): Record<string, WidgetBase> => {
+        const collected: Record<string, WidgetBase> = {};
+        for(const tab of Object.values(tabMap ?? {})) {
+            if(!tab) continue;
+            for(const frame of Object.values(tab)) {
+                if(!frame || typeof frame !== 'object' || typeof frame === 'string') continue;
+                for(const collection of Object.values(frame as Record<string, Record<string, WidgetBase>>)) {
+                    if(!collection || typeof collection !== 'object') continue;
+                    for(const [name, widget] of Object.entries(collection)) {
+                        if(widget && typeof widget === 'object' && 'type' in widget) {
+                            collected[name] = widget;
+                        }
+                    }
+                }
+            }
+        }
+        return collected;
+    };
+
+    const applySettingsToWidgets = async () => {
+        await nextTick();
+        for(const option of Object.keys(customizerOptions.value)) {
+            const instance = customizerOptions.value[option];
+            if(instance === undefined || instance === null) continue;
+            const stored = customizer.getSetting(option)?.value;
+            instance.setValue(stored ?? instance.widget.default);
+        }
+    };
+
+    const applyPresetData = (presetData: string | undefined) => {
+        if(!presetData) return;
+        const library = new PresetLibrary(presetData);
+        const yamlToGui = buildYamlToGuiMap(widgetsByName.value);
+        const guiSettings = library.toGuiSettings(yamlToGui, widgetsByName.value);
+        for(const [name, value] of Object.entries(guiSettings)) {
+            if(typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+                customizer.setSetting(name, value);
+            }
+        }
+
+        const inventoryNames = library.getStartInventory(1);
+        if(inventoryNames.length > 0) {
+            const collapsed = collapseFromNames(inventoryNames);
+            customizer.setStartInventory({
+                enabled: true,
+                ...collapsed,
+            });
+        } else {
+            customizer.resetStartInventory();
+        }
+    };
 
     const widgetCommand = (command?: string) => {
         if(command) {
@@ -132,19 +226,36 @@
         }
     };
 
-    const changeBranch = async (newBranch: string) => {
+    const changeBranch = async (newBranch: string, options: { resetFromPreset?: boolean } = {}) => {
         customizer.setBranch(newBranch);
         const newTabs = await api.getGuiTabs(newBranch);
         tabs.value = newTabs.tabs;
         branchInfo.value = newTabs.meta;
+        widgetsByName.value = collectWidgets(newTabs.tabs);
 
-        // Init widget settings
-        for(let tab in tabs.value) {
-            for(let collection in tabs.value[tab].widgets) {
-                for(let widget in tabs.value[tab].widgets[collection]) {
-                    customizer.initSetting(widget, tabs.value[tab].widgets[collection][widget]);
+        if(options.resetFromPreset) {
+            customizer.clearBranchSettings();
+        }
+
+        // Init widget settings (keysanity frames + widgets frames)
+        for(const tab of Object.values(tabs.value ?? {})) {
+            if(!tab) continue;
+            for(const [frameName, frame] of Object.entries(tab)) {
+                if(frameName === 'name' || !frame || typeof frame !== 'object') continue;
+                for(const collection of Object.values(frame as Record<string, Record<string, WidgetBase>>)) {
+                    if(!collection || typeof collection !== 'object') continue;
+                    for(const [widgetName, widget] of Object.entries(collection)) {
+                        if(widget && typeof widget === 'object' && 'type' in widget) {
+                            customizer.initSetting(widgetName, widget, options.resetFromPreset === true);
+                        }
+                    }
                 }
             }
+        }
+
+        // Bootstrap applies preset data first, then syncs widgets separately.
+        if(!options.resetFromPreset) {
+            await applySettingsToWidgets();
         }
     };
 
@@ -159,6 +270,7 @@
                     customizerOptions.value[option]?.resetValue();
                 }
             }
+            customizer.resetStartInventory();
             spawnToast('Options Reset', 'All options have been reset to defaults');
         });
     };
@@ -173,7 +285,7 @@
                 playerSettings[name] = setting.value;
             }
         }
-        return {
+        const payload: Record<string, unknown> = {
             settings: {
                 1: playerSettings,
             },
@@ -181,6 +293,15 @@
                 branch: customizer.branch,
             },
         };
+
+        const inventory = customizer.getStartInventory();
+        if(inventory.enabled) {
+            payload.start_inventory = {
+                1: expandToNames(inventory),
+            };
+        }
+
+        return payload;
     };
 
     const generateCustom = async () => {
@@ -218,17 +339,32 @@
         modal.value?.show();
     };
 
+    const bootstrap = async () => {
+        const presetSlug = route.params.preset as string | undefined;
+        if(presetSlug) {
+            await customizer.setPreset(presetSlug);
+            const targetBranch = customizer.preset.branch || customizer.branch;
+            await changeBranch(targetBranch, { resetFromPreset: true });
+            applyPresetData(customizer.preset.data);
+        } else {
+            await customizer.setPreset('none');
+            await changeBranch(customizer.branch);
+        }
+        await applySettingsToWidgets();
+        bootstrapped = true;
+    };
+
     onMounted(() => {
         clippyChicken.value = clippyChicken.value as HTMLElement;
         messageToast.value = Toast.getOrCreateInstance(messageToastEl.value as HTMLElement);
-        for(let option in customizerOptions.value) {
-            if(customizerOptions.value[option] !== undefined && customizerOptions.value[option] !== null) {
-                customizerOptions.value[option]?.setValue(customizer.getSetting(option)?.value ?? customizerOptions.value[option]?.widget.default);
-            }
-        }
     });
 
-    changeBranch(customizer.branch);
+    watch(() => route.params.preset, () => {
+        if(!bootstrapped) return;
+        void bootstrap();
+    });
+
+    void bootstrap();
 </script>
 
 <template>
@@ -240,8 +376,11 @@
     </div>
     <div class="container">
         <ul id="guiTabs" class="nav nav-tabs" role="tablist">
-            <li id="guiTab--2">
+            <li id="guiTab--2" class="nav-item" role="presentation">
                 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#guiTabContent--2" type="button" role="tab" aria-controls="-2" aria-selected="true">Generator Settings</button>
+            </li>
+            <li id="guiTab--1" class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#guiTabContent--1" type="button" role="tab" aria-controls="-1" aria-selected="false">Start Inv.</button>
             </li>
             <li v-for="(tab, index) in tabs" :id="'guiTab-'+index" :key="index" class="nav-item" role="presentation">
                 <template v-if="tab.name !== 'gameoptions' && tab.name !== 'generation' && tab.name !== 'multiworld'">
@@ -275,6 +414,9 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            <div id="guiTabContent--1" class="tab-pane fade" role="tabpanel" aria-labelledby="guiTab--1">
+                <StartingInventory v-model="startInventoryModel" />
             </div>
             <div v-for="(tab, index) in tabs" :id="'guiTabContent-'+index" :key="index" class="tab-pane fade" role="tabpanel" :aria-labelledby="'guiTab-'+index">
                 <template v-if="tab.name !== 'gameoptions' && tab.name !== 'generation' && tab.name !== 'multiworld'">

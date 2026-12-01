@@ -1,0 +1,24 @@
+{
+    "status": "complete",
+    "hash": "Cfu6NPAt0",
+    "message": "Complete",
+    "type": "bps",
+    "legacy": false,
+    "meta": {
+        "race": false,
+        "gentime": 12
+    },
+    "spoiler": {
+        "meta": {
+            "logic": "nologic",
+            "mode": "open",
+            "goal": "ganon",
+            "hash": "Cfu6NPAt0"
+        }
+    },
+    "patch": {
+        "16": [1, 2, 3],
+        "32": [4, 5]
+    },
+    "size": 2097152
+}

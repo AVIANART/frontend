@@ -1,0 +1,27 @@
+{
+    "hash": "yMolyP7fC",
+    "status": "complete",
+    "type": "avianart",
+    "patch": {
+        "0": [6, 7, 8]
+    },
+    "spoiler": {
+        "meta": {
+            "seed_name": "Enemized Seed",
+            "seed_notes": "Enemizer fixture",
+            "logic": "noglitches",
+            "version": "DRUnstable-fixture",
+            "accessibility": "items",
+            "mode": "open",
+            "weapons": "randomized",
+            "goal": "ganon",
+            "hash": "Enemy Heart Key",
+            "gentime": 1700000200,
+            "race": false,
+            "enemizer": true
+        }
+    },
+    "meta": {
+        "gentime": 1700000200
+    }
+}

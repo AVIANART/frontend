@@ -1,0 +1,25 @@
+{
+    "hash": "v1FiZ72J0vH",
+    "status": "complete",
+    "type": "avianart",
+    "patch": {
+        "0": [15, 16, 17]
+    },
+    "spoiler": {
+        "meta": {
+            "user_notes": "v1 Seed Name||v1 fixture notes with pipe split",
+            "logic": "noglitches",
+            "version": "avianart-v1",
+            "accessibility": "items",
+            "mode": "open",
+            "weapons": "randomized",
+            "goal": "ganon",
+            "hash": "V1 Hash",
+            "gentime": 1700000400,
+            "race": "No"
+        }
+    },
+    "meta": {
+        "gentime": 1700000400
+    }
+}

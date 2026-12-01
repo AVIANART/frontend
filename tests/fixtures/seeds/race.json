@@ -1,0 +1,27 @@
+{
+    "hash": "DlzjxA6tM",
+    "status": "complete",
+    "type": "avianart",
+    "patch": {
+        "0": [3, 4, 5]
+    },
+    "spoiler": {
+        "meta": {
+            "seed_name": "Race Seed",
+            "seed_notes": "Race fixture",
+            "logic": "noglitches",
+            "version": "DRUnstable-fixture",
+            "accessibility": "items",
+            "mode": "open",
+            "weapons": "randomized",
+            "goal": "ganon",
+            "hash": "Bomb Fairy Hookshot",
+            "gentime": 1700000100,
+            "race": true
+        }
+    },
+    "meta": {
+        "gentime": 1700000100,
+        "race": true
+    }
+}

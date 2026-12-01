@@ -54,6 +54,8 @@ export interface WidgetBase {
     default: string | number | boolean
     help: string[]
     config: WidgetConfig
+    /** YAML / settings-file key when it differs from the GUI widget name. */
+    yaml_name?: string | null
 }
 
 export type WidgetType = 'button' | 'selectbox' | 'checkbox' | 'spinbox';
@@ -142,7 +144,7 @@ export type PresetYaml = {
     doors?: []
     medallions?: []
     bosses?: PresetBosses[]
-    start_inventory?: []
+    start_inventory?: Record<number, string[]>
     drops?: []
 };
 

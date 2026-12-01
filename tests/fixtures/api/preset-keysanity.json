@@ -1,0 +1,10 @@
+{
+    "preset": {
+        "name": "Keysanity",
+        "description": "Standard keysanity",
+        "branch": "DRUnstable",
+        "slug": "keysanity",
+        "category": "standard",
+        "data": "meta:\n  algorithm: balanced\n  players: 1\nsettings:\n  1:\n    goal: ganon\n    bombsanity: true\nstart_inventory:\n  1:\n    - Hookshot\n    - Rupees (20)\n"
+    }
+}

@@ -1,0 +1,22 @@
+{
+    "sprites": [
+        {
+            "name": "Link",
+            "author": "Nintendo",
+            "version": 1,
+            "file": "https://example.test/link.zspr",
+            "preview": "https://example.test/link.png",
+            "tags": ["default"],
+            "usage": ["official"]
+        },
+        {
+            "name": "Fox",
+            "author": "Community",
+            "version": 1,
+            "file": "https://example.test/fox.zspr",
+            "preview": "https://example.test/fox.png",
+            "tags": ["custom"],
+            "usage": []
+        }
+    ]
+}

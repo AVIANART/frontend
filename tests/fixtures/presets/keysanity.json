@@ -1,0 +1,10 @@
+{
+    "preset": {
+        "name": "Keysanity",
+        "slug": "keysanity",
+        "category": "uncategorized",
+        "branch": "DRUnstable",
+        "description": "Blank customizer base preset.",
+        "data": "meta:\n  seed_name: Keysanity Base\n  seed_notes: Fixture notes\nsettings:\n  1:\n    smallkeyshuffle: mapshuffle\n    goals: ganon\nstart_inventory:\n  1:\n    - Hookshot\n    - Lamp\n"
+    }
+}
