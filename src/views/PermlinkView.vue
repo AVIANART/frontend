@@ -95,13 +95,30 @@
         if(!url) {
             return null;
         }
+        // Vanilla Link keeps the seed's default Nintendo credit.
+        if(url.includes('001.link.1.zspr')) {
+            return null;
+        }
         try {
             const response = await fetch(url);
             if(!response.ok) {
                 return null;
             }
             const bytes = await response.arrayBuffer();
-            return ZsprSprite.fromBytes(bytes);
+            const sprite = ZsprSprite.fromBytes(bytes);
+            // Fallback: some ZSPRs omit ASCII author; use sprites API metadata.
+            if(!sprite.authorCredits) {
+                try {
+                    const sprites = await api.getSprites();
+                    const match = sprites.find((entry) => entry.file === url);
+                    if(match?.author) {
+                        sprite.setAuthorName(match.author);
+                    }
+                } catch {
+                    // Metadata is optional; ZSPR author (if any) already applied.
+                }
+            }
+            return sprite;
         } catch (error) {
             console.error('Failed to load sprite', error);
             return null;

@@ -112,14 +112,34 @@ export function buildMinimalZspr(options?: {
     paletteSize?: 0 | 0x78 | 0x7c;
     palette?: number[];
     gloves?: number[];
+    name?: string;
+    author?: string;
 }): Uint8Array {
     const sprite = options?.sprite ?? [0x01, 0x02, 0x03, 0x04];
     const paletteSize = options?.paletteSize ?? 0x7c;
     const palette = options?.palette ?? Array.from({ length: 0x78 }, (_, i) => i & 0xff);
     const gloves = options?.gloves ?? [0xaa, 0xbb, 0xcc, 0xdd];
+    const name = options?.name ?? 'Test';
+    const author = options?.author ?? '';
 
-    const headerSize = 0x20;
-    const spriteOffset = headerSize;
+    const encodeUtf16le = (text: string): number[] => {
+        const bytes: number[] = [];
+        for(const ch of text) {
+            const code = ch.charCodeAt(0);
+            bytes.push(code & 0xff, (code >> 8) & 0xff);
+        }
+        bytes.push(0, 0);
+        return bytes;
+    };
+
+    // Header through reserved (0x00-0x1C), strings start at 0x1D.
+    const stringBytes = [
+        ...encodeUtf16le(name),
+        ...encodeUtf16le(author),
+        ...[...author].map((ch) => ch.charCodeAt(0) & 0xff),
+        0,
+    ];
+    const spriteOffset = 0x1D + stringBytes.length;
     const paletteOffset = spriteOffset + sprite.length;
     const total = paletteOffset + (paletteSize === 0 ? 0 : paletteSize);
 
@@ -133,6 +153,7 @@ export function buildMinimalZspr(options?: {
     view.setUint16(0xd, sprite.length, true);
     view.setUint32(0xf, paletteOffset, true);
     view.setUint16(0x13, paletteSize, true);
+    out.set(stringBytes, 0x1D);
     out.set(sprite, spriteOffset);
     if(paletteSize === 0x78) {
         out.set(palette.slice(0, 0x78), paletteOffset);

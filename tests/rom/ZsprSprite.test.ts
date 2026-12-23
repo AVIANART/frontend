@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    AlttpAdjuster,
     BinaryFile,
     DEFAULT_GLOVE_PALETTE,
     DEFAULT_SPRITE_PALETTE,
+    encodeAuthorCredits,
     ZsprSprite,
 } from '@avianart/rom-patcher-ts';
 
@@ -79,5 +81,40 @@ describe('ZsprSprite', () => {
         badPal[0x13] = 0x10;
         badPal[0x14] = 0x00;
         expect(() => ZsprSprite.fromBytes(badPal)).toThrow('Unsupported ZSPR palette size');
+    });
+
+    it('parses ZSPR ASCII author into credits tile pairs', () => {
+        const sprite = ZsprSprite.fromBytes(buildMinimalZspr({
+            author: 'Fish_waffle64',
+            paletteSize: 0x7c,
+        }));
+        expect(sprite.authorName).toBe('Fish_waffle64');
+        expect(sprite.authorCredits).toEqual(encodeAuthorCredits('Fish_waffle64'));
+        expect(sprite.authorCredits).toHaveLength(28);
+    });
+
+    it('writes YourSpriteCredits over the seed Nintendo default', () => {
+        const rom = zeroRom(0x200000);
+        // YourSpriteCreditsHi/Lo headers + Nintendo placeholder
+        rom.seekWriteBytes(0x118000, [0x02, 0x37, ...Array(28).fill(0x9F)]);
+        rom.seekWriteBytes(0x11801E, [0x02, 0x37, ...Array(28).fill(0x9F)]);
+        const nintendo = encodeAuthorCredits('Nintendo');
+        for(let i = 0; i < 28; i++) {
+            rom.u8[0x118002 + i] = nintendo[i]![0];
+            rom.u8[0x118020 + i] = nintendo[i]![1];
+        }
+
+        const sprite = ZsprSprite.fromBytes(buildMinimalZspr({
+            author: 'KatDevsGames',
+            sprite: Array.from({ length: 0x7000 }, () => 0x11),
+            paletteSize: 0x7c,
+        }));
+        new AlttpAdjuster(rom).apply({ sprite });
+
+        const expected = encodeAuthorCredits('KatDevsGames');
+        for(let i = 0; i < 28; i++) {
+            expect(rom.u8[0x118002 + i]).toBe(expected[i]![0]);
+            expect(rom.u8[0x118020 + i]).toBe(expected[i]![1]);
+        }
     });
 });
